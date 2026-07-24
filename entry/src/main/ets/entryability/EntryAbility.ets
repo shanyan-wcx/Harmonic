@@ -78,7 +78,7 @@ export default class EntryAbility extends UIAbility {
       })
       data.setWindowLayoutFullScreen(true)
 
-      let orientation = window.Orientation.AUTO_ROTATION;
+      let orientation = window.Orientation.AUTO_ROTATION_UNSPECIFIED;
       try {
         data.setPreferredOrientation(orientation).then(() => {
           console.info('Succeeded in setting the window orientation.');
