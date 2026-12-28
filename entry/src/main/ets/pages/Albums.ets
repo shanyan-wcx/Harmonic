@@ -1,6 +1,7 @@
 import { Album, MusicFolder, Song } from '../utils/Interface';
 import { getAlbumList } from '../utils/Api';
 import { coverImage } from '../utils/Component';
+import { GridDataSource } from '../utils/GridDataSource';
 
 @Component
 export default struct Albums {
@@ -12,7 +13,7 @@ export default struct Albums {
   @Consume client: string
   @Consume auth: string
   @Consume getCoverUrl: string
-  @Consume albums: Album[]
+  @Consume @Watch('reloadGrid') albums: Album[]
   @Consume album: Album | undefined
   @Consume pageStack: NavPathStack
   @Consume startPlaying: boolean
@@ -28,8 +29,14 @@ export default struct Albums {
   @Consume libraryStates: Record<number, boolean>
   @State coverSize: number = 320
   private albumsScroller: Scroller = new Scroller();
+  private gridData: GridDataSource<Album> = new GridDataSource<Album>()
+
+  reloadGrid(): void {
+    this.gridData.reload(this.albums)
+  }
 
   async aboutToAppear() {
+    this.reloadGrid()
     this.needUpdate = !this.needUpdate
   }
 
@@ -37,7 +44,7 @@ export default struct Albums {
     Stack() {
       Column() {
         Grid(this.albumsScroller) {
-          ForEach(this.albums, (album: Album, index) => {
+          LazyForEach(this.gridData, (album: Album, index: number) => {
             GridItem() {
               Button({ type: ButtonType.Normal }) {
                 Column() {
@@ -82,7 +89,7 @@ export default struct Albums {
                 this.pageStack.pushPathByName('AlbumDetail', undefined);
               })
             }
-          })
+          }, (album: Album, index: number): string => `${this.gridData.revision}_${index}_${album.id}`)
         }
         .width('100%')
         .height('100%')
