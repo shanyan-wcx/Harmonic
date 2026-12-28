@@ -1,5 +1,6 @@
 import { Artist } from '../utils/Interface'
 import { artistImage } from '../utils/Component'
+import { GridDataSource } from '../utils/GridDataSource'
 
 @Component
 export default struct Artists {
@@ -11,7 +12,7 @@ export default struct Artists {
   @Consume client: string
   @Consume auth: string
   @Consume getCoverUrl: string
-  @Consume artists: Artist[]
+  @Consume @Watch('reloadGrid') artists: Artist[]
   @Consume pageStack: NavPathStack
   @Consume startPlaying: boolean
   @Consume showSidebar: boolean
@@ -23,8 +24,14 @@ export default struct Artists {
   @Consume showLibrary: boolean
   @State profileSize: number = 256
   private artistsScroller: Scroller = new Scroller();
+  private gridData: GridDataSource<Artist> = new GridDataSource<Artist>()
+
+  reloadGrid(): void {
+    this.gridData.reload(this.artists)
+  }
 
   async aboutToAppear() {
+    this.reloadGrid()
     this.needUpdate = !this.needUpdate
   }
 
@@ -32,7 +39,7 @@ export default struct Artists {
     Stack() {
       Column() {
         Grid(this.artistsScroller) {
-          ForEach(this.artists, (artist: Artist, index) => {
+          LazyForEach(this.gridData, (artist: Artist, index: number) => {
             GridItem() {
               Button({ type: ButtonType.Normal }) {
                 Column() {
@@ -68,7 +75,7 @@ export default struct Artists {
                 this.pageStack.pushPathByName('ArtistDetail', undefined);
               })
             }
-          })
+          }, (artist: Artist, index: number): string => `${this.gridData.revision}_${index}_${artist.id}`)
         }
         .width('100%')
         .height('100%')
